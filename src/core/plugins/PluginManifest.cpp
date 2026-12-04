@@ -441,7 +441,7 @@ QMap<QString, QString> examplePluginFiles()
     files.insert(QStringLiteral("actions.json"),
                  QStringLiteral("{\n"
                                 "  \"version\": 1,\n"
-                                "  \"note\": \"Declarative only. PKG Studio 0.11.0 validates and "
+                                "  \"note\": \"Declarative only. PKG Studio 0.12.0 validates and "
                                 "packages plugins but does not execute plugin code.\",\n"
                                 "  \"actions\": [\n"
                                 "    {\n"

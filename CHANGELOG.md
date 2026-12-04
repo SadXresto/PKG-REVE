@@ -4,6 +4,47 @@ All notable changes to PKG Studio are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions use semantic
 versioning once a public release exists.
 
+## [0.12.0] - 2026-12-04
+
+Polish update: a tighter design system, keyboard access to the activity rail, two
+safety fixes and a corrected performance check.
+
+### Added
+
+- **75 numbered design-system refinements** in the shared stylesheet: menu bars and
+  menus, tooltips, activity rail states, sidebar headers, item views and headers,
+  tabs and their close buttons, editor chrome, inputs (focus, disabled, read-only,
+  combo popup, spin buttons), buttons and tool buttons, check boxes and radio
+  buttons, sliders, docks, splitter hover, scrollbars, status bar, progress bars,
+  dialogs, command list, section and hint labels and empty states. Each entry is
+  documented in [docs/UI-POLISH.md](docs/UI-POLISH.md) and keyed to a numbered
+  comment in `ThemeManager.cpp`.
+- **Keyboard navigation for the activity bar**: Up/Down cycle activities, Home/End
+  jump to the ends, and focus is drawn with the accent ring. The rail now reports
+  an accessible name and description.
+- **Actionable tooltips and cursor feedback** on activity buttons.
+
+### Fixed
+
+- **Activity icons stopped following the theme** for any activity added after the
+  seven hard-coded ids: DevFlow, Navigator, Test Center and Extension Studio kept
+  the previous colour. The icon kind is stored with each button now.
+- **Theme ids could address paths outside the user theme folder**: an imported
+  theme with an id such as `../escape` became a file name for the theme JSON and
+  its wallpaper. Ids are validated on import (letters, digits, `.`, `-`, `_`, no
+  `..`) before anything is written. Covered by `ThemeTest.IdCannotEscapeTheUserThemeDirectory`.
+- **The restored build sysroot was missing GLib, DBus, X11 and libpcre**, which
+  broke `rcc` and linking after a workspace restore. `scripts/setup-toolchain.sh`
+  and `scripts/toolchain-env.sh` now include them and the second library directory.
+- **The large-file performance check measured the wrong thing** on kernels that
+  charge file-backed mappings to the resident set: it reported an 8 GiB leak for a
+  file that was only mapped. The test now probes that platform behaviour and skips
+  the heap assertion with an explicit note where it cannot be measured.
+
+### Changed
+
+- Version 0.12.0; the onboarding dialog summarises this update.
+
 ## [0.11.0] - 2026-11-23
 
 Orbit update: project intelligence and developer automation.

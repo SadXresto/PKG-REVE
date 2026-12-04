@@ -84,20 +84,19 @@ void OnboardingDialog::buildUi(const QString& version)
 
     m_pages->addWidget(pageLabel(
         pageStyle()
-            + QStringLiteral("<h2>What is new in 0.11.0</h2>")
+            + QStringLiteral("<h2>What is new in 0.12.0</h2>")
             + QStringLiteral(
                 "<ul>"
-                "<li><b>Project Navigator</b>: evidence-backed relationships with a confidence "
-                "label on every link.</li>"
-                "<li><b>AI code actions</b>: explain a selection or a build error, request a "
-                "refactor, documentation or a patch, then review the diff before applying "
-                "anything.</li>"
-                "<li><b>Test &amp; Debug Center</b>: real runs, failure grouping, cancellation, "
-                "regression history and report export.</li>"
-                "<li><b>Smart project diff</b>: files, configuration, dependencies, binary "
-                "differences and portability changes.</li>"
-                "<li><b>Extension Studio</b>: validate and package declarative plugins; plugin "
-                "code is not executed.</li>"
+                "<li><b>A tighter design system</b>: 75 numbered refinements to menus, tabs, "
+                "inputs, buttons, scrollbars, sliders, docks, status bar and empty states. "
+                "Every rule is driven by the active theme, so custom themes inherit them.</li>"
+                "<li><b>Keyboard-first activity bar</b>: the icon rail takes focus and moves "
+                "with the arrow keys; Home and End jump to the first and last activity.</li>"
+                "<li><b>Theme safety</b>: a theme id that could escape the user theme folder is "
+                "rejected on import, before any file is written.</li>"
+                "<li><b>Honest metrics</b>: the large-file test now proves that the file is "
+                "mapped rather than copied, and says so instead of claiming a heap check on "
+                "kernels that cannot support it.</li>"
                 "</ul>"
                 "<p>Press <b>Ctrl+Shift+P</b> to search every command, setting and help "
                 "page.</p>"),

@@ -7,7 +7,7 @@ runtime.
 
 ![PKG Studio with the dark theme](docs/screenshots/theme-dark.png)
 
-**Version 0.11.0 "Orbit" (development build).** This repository contains a real, running
+**Version 0.12.0 "Polish" (development build).** This repository contains a real, running
 application: the VS Code-style shell with the Void Black design system, the SQLite data layer,
 the format analysis core with signature confidence, and a hex workspace with a live byte
 inspector, signature overlay, same-length replace, opt-in editing, undo/redo and
@@ -246,7 +246,7 @@ see [its README](samples/gameforge-demo/README.md).
 
 ## Demo build and packaging
 
-This version is a **development demo build** (`0.11.0`): it is not code-signed, and
+This version is a **development demo build** (`0.12.0`): it is not code-signed, and
 **Help → Feature status** inside the application lists what is implemented, partial or
 experimental, and planned. The first screen includes synthetic ELF/APK samples and a sample
 project, works without the source tree, and **F1** opens the About screen with the version,

@@ -1,7 +1,7 @@
 // Plugin SDK data model: manifests, permissions, dependency checks, validation
 // and safe packaging.
 //
-// PKG Studio 0.11.0 does not execute plugin code. A plugin is a declarative
+// PKG Studio 0.12.0 does not execute plugin code. A plugin is a declarative
 // manifest plus files; the Extension Studio validates, inspects and packages
 // it. That limitation is deliberate and stated in the SDK documentation, so
 // nothing here pretends to sandbox native code.
