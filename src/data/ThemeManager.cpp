@@ -46,137 +46,295 @@ QString sheetTemplate()
     // @token placeholders are replaced with the active theme's colours and the
     // generated glass values (translucent surfaces, hairlines, glow).
     return QStringLiteral(R"(
-QWidget {
-    background-color: @window;
-    color: @windowText;
-}
+/* ======================================================================
+   PKG Studio 0.12 design system
+   Every rule is theme-token driven. The numbered entries are the UI polish
+   checklist documented in docs/UI-POLISH.md; the number is stable so a
+   reviewer can map a visual change back to its entry.
+   ====================================================================== */
+
+/* ---------------------------------------------------------- surfaces -- */
+/* 01  Flat application surface: panels carry their own translucent colour. */
+QWidget { background-color: @window; color: @windowText; }
 QMainWindow#pkgstudioMainWindow { background-color: @window; }
+/* 02  Hairline separators instead of the platform's raised grooves. */
 QMainWindow::separator { background: @edge; width: 1px; height: 1px; }
-QMenuBar { background-color: transparent; color: @panelText; border-bottom: 1px solid @edge; padding: 2px; }
+
+/* ------------------------------------------------------------- menus -- */
+/* 03  The menu bar sits on a hairline and breathes. */
+QMenuBar {
+    background-color: transparent; color: @panelText;
+    border-bottom: 1px solid @edge; padding: 2px 4px;
+}
+/* 04  Pill hover, matching buttons rather than the native highlight bar. */
 QMenuBar::item { padding: 4px 10px; background: transparent; border-radius: 5px; }
 QMenuBar::item:selected { background-color: @glassButton; color: @highlightedText; }
-QMenu { background-color: @glassPanel; color: @panelText; border: 1px solid @edge; padding: 6px; }
-QMenu::item { padding: 5px 24px 5px 20px; border-radius: 5px; }
+/* 05  Disabled menu-bar entries stay readable but recede. */
+QMenuBar::item:disabled { color: @gutter; }
+/* 06  Menus are glass panels with a single hairline. */
+QMenu {
+    background-color: @glassPanel; color: @panelText;
+    border: 1px solid @edge; padding: 6px;
+}
+/* 07  Room for an icon column and a comfortable click target. */
+QMenu::item { padding: 5px 26px 5px 30px; border-radius: 5px; }
+/* 08  Selection uses the accent wash so it matches every other list. */
 QMenu::item:selected { background-color: @accentWash; color: @highlightedText; }
-QMenu::separator { height: 1px; background: @edge; margin: 4px 6px; }
-QToolTip { background-color: @glassPanel; color: @tooltipText; border: 1px solid @edge; padding: 4px; }
+/* 09  Disabled actions dim instead of showing an OS-specific colour. */
+QMenu::item:disabled { color: @gutter; }
+/* 10  Short separators with air around them. */
+QMenu::separator { height: 1px; background: @edge; margin: 4px 8px; }
+/* 11  Checkable menu entries keep a stable indicator gutter. */
+QMenu::indicator { width: 14px; height: 14px; margin-left: 8px; }
+/* 12  Tooltips get the same card treatment as the inspector. */
+QToolTip {
+    background-color: @glassPanel; color: @tooltipText;
+    border: 1px solid @edge; border-radius: 6px; padding: 5px 8px;
+}
 
+/* ------------------------------------------------------ activity bar -- */
+/* 13  The rail has its own tinted surface and a hairline edge. */
 QWidget#activityBar { background-color: @glassBar; border-right: 1px solid @edge; }
+/* 14  Icons are borderless until hovered. */
 QToolButton#activityButton {
     background: transparent; color: @activityBarText; border: none;
     border-radius: 9px; padding: 6px; margin: 3px 6px;
 }
+/* 15  Hover is a soft wash, never a full button. */
 QToolButton#activityButton:hover { background-color: @glassButton; }
+/* 16  The checked activity gets a rail plus the accent colour. */
 QToolButton#activityButton:checked {
     background-color: @glassButton; border-left: 2px solid @accent; color: @accent;
 }
+/* 17  Keyboard focus is visible for arrow-key navigation. */
+QToolButton#activityButton:focus {
+    border: 1px solid @focusEdge; background-color: @glassButton;
+}
+/* 18  Pressed state is slightly denser than hover. */
+QToolButton#activityButton:pressed { background-color: @accentWash; }
+/* 19  Disabled activities recede. */
+QToolButton#activityButton:disabled { color: @gutter; }
 
+/* ------------------------------------------------------------ sidebar -- */
+/* 20  Sidebar surface and edge. */
 QWidget#sideBar { background-color: @glassPanel; border-right: 1px solid @edge; }
+/* 21  Uppercase section headers with tighter tracking. */
 QLabel#sideBarHeader {
     background-color: transparent; color: @panelText; padding: 8px 10px;
     font-weight: 600; letter-spacing: 0.4px; border-bottom: 1px solid @edge;
 }
-QLabel#sideBarHint { color: @panelText; padding: 8px; }
+/* 22  Header rows that carry buttons keep the transparent background. */
+QWidget#sideBarHeaderRow { background: transparent; }
+QWidget#sideBarHeaderRow QLabel { background: transparent; }
+/* 23  Hints wrap inside the panel with readable padding. */
+QLabel#sideBarHint { color: @panelText; padding: 8px 10px; }
 
+/* --------------------------------------------------------- item views -- */
+/* 24  Rounded, inset item views with an accent selection. */
 QTreeView, QListView, QTableView {
     background-color: @glassBase; color: @baseText; border: 1px solid @edge;
     border-radius: 8px;
     selection-background-color: @accentWash; selection-color: @highlightedText;
     alternate-background-color: @glassRow;
 }
+/* 25  Rows get padding and a matching corner radius. */
 QTreeView::item, QListView::item { padding: 3px 4px; border-radius: 4px; }
+/* 26  Hover previews the row under the pointer. */
 QTreeView::item:hover, QListView::item:hover { background-color: @glassRow; }
+/* 27  Selection stays visible when the view loses focus, just dimmer. */
+QTreeView::item:selected:!active, QListView::item:selected:!active,
+QTableView::item:selected:!active { background-color: @glassRow; color: @baseText; }
+/* 28  Header sections read as labels, not as buttons. */
 QHeaderView::section {
     background-color: transparent; color: @panelText; border: none;
-    border-bottom: 1px solid @edge; padding: 5px;
+    border-bottom: 1px solid @edge; padding: 5px 6px; font-weight: 600;
 }
+/* 29  Header hover/press feedback for sortable columns. */
+QHeaderView::section:hover { background-color: @glassRow; }
+QHeaderView::section:pressed { background-color: @accentWash; }
+/* 30  Table grid lines use the hairline token. */
+QTableView { gridline-color: @edge; }
+QTableView QTableCornerButton::section { background-color: @glassHeader; border: none; }
+/* 31  Focus rectangles are drawn by our own borders. */
+QAbstractItemView { outline: 0; }
 
+/* -------------------------------------------------------------- tabs -- */
+/* 32  The pane is a rounded card that meets the selected tab. */
 QTabWidget::pane {
     border: 1px solid @edge; background-color: @glassBase;
     border-radius: 10px; top: 2px;
 }
 QTabBar { background-color: transparent; qproperty-drawBase: 0; }
+/* 33  Tabs are pills with even padding. */
 QTabBar::tab {
     background-color: @glassTab; color: @windowText; padding: 7px 14px;
     border: 1px solid transparent; border-bottom: none;
     border-top-left-radius: 8px; border-top-right-radius: 8px; margin-right: 2px;
 }
+/* 34  The selected tab is raised and carries an accent rail. */
 QTabBar::tab:selected {
     background-color: @glassBase; border-color: @edge; border-top: 2px solid @accent;
 }
+/* 35  Hover matches the list rows. */
 QTabBar::tab:hover { background-color: @glassRow; }
-QTabBar::close-button { margin: 3px; }
+/* 36  The close button lights up on its own hover. */
+QTabBar::close-button { margin: 3px; border-radius: 3px; }
+QTabBar::close-button:hover { background-color: @accentWash; }
+/* 37  Disabled tabs dim. */
+QTabBar::tab:disabled { color: @gutter; }
 
-QWidget#fileEditorHeader {
-    background-color: @glassHeader; border-bottom: 1px solid @edge;
-}
+/* ---------------------------------------------------- editor chrome -- */
+/* 38  The file header is a header bar, not a floating strip. */
+QWidget#fileEditorHeader { background-color: @glassHeader; border-bottom: 1px solid @edge; }
+/* 39  The path is secondary information. */
 QLabel#editorPath { color: @panelText; padding-left: 6px; }
 QLabel#editorPathMuted { color: @gutter; }
+/* 40  Hex/plain output uses a monospaced stack so columns line up. */
+QPlainTextEdit#testOutput, QPlainTextEdit#hexView, QPlainTextEdit#codeView {
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+}
 
+/* ------------------------------------------------------------ inputs -- */
+/* 41  Inputs share one radius, padding and border. */
 QPlainTextEdit, QTextEdit, QTextBrowser, QLineEdit, QSpinBox, QComboBox, QKeySequenceEdit {
     background-color: @glassInput; color: @inputText; border: 1px solid @edge;
     border-radius: 8px; padding: 4px 8px;
     selection-background-color: @accentWash; selection-color: @highlightedText;
 }
+/* 42  Focus is a single accent hairline, never an OS glow. */
 QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QTextBrowser:focus,
-QComboBox:focus, QSpinBox:focus {
+QComboBox:focus, QSpinBox:focus, QKeySequenceEdit:focus {
     border: 1px solid @focusEdge;
 }
+/* 43  Disabled inputs keep their shape at lower contrast. */
+QLineEdit:disabled, QPlainTextEdit:disabled, QTextEdit:disabled, QComboBox:disabled,
+QSpinBox:disabled { color: @gutter; background-color: @glassPanel; }
+/* 44  Read-only fields are visibly not editable. */
+QLineEdit[readOnly="true"] { background-color: @glassPanel; color: @panelText; }
+/* 45  The combo popup matches menus. */
 QComboBox::drop-down { border: none; width: 18px; }
 QComboBox QAbstractItemView {
     background-color: @glassPanel; color: @panelText; border: 1px solid @edge;
-    selection-background-color: @accentWash;
+    selection-background-color: @accentWash; padding: 4px;
 }
+/* 46  Spin-box arrows get a target instead of the native sliver. */
+QSpinBox::up-button, QSpinBox::down-button { width: 16px; border: none; background: transparent; }
+QSpinBox::up-button:hover, QSpinBox::down-button:hover { background-color: @glassRow; }
+
+/* ----------------------------------------------------------- buttons -- */
+/* 47  One button shape everywhere. */
 QPushButton {
     background-color: @glassButton; color: @buttonText; border: 1px solid @edge;
     padding: 6px 14px; border-radius: 8px;
 }
+/* 48  Hover lifts the border to the focus colour. */
 QPushButton:hover { background-color: @glassRow; border-color: @focusEdge; }
+/* 49  Pressed uses the accent wash. */
 QPushButton:pressed { background-color: @accentWash; }
+/* 50  The default action is filled with the accent. */
 QPushButton:default { background-color: @accent; color: @highlightedText; border-color: @focusEdge; }
+/* 51  Disabled buttons dim without losing their outline. */
 QPushButton:disabled { color: @gutter; background-color: @glassButton; border-color: @edge; }
-QCheckBox, QRadioButton { background: transparent; color: @windowText; spacing: 6px; }
+/* 52  Borderless tool buttons get the same hover language. */
+QToolButton { border-radius: 6px; }
+QToolButton:hover { background-color: @glassRow; }
+QToolButton:pressed { background-color: @accentWash; }
+/* 53  Check and radio rows are clickable across their label. */
+QCheckBox, QRadioButton { background: transparent; color: @windowText; spacing: 7px; padding: 1px 0; }
+QCheckBox::indicator, QRadioButton::indicator { width: 15px; height: 15px; }
+/* 54  Sliders share the accent and the input groove. */
+QSlider::groove:horizontal { height: 4px; background: @glassInput; border-radius: 2px; }
+QSlider::sub-page:horizontal { background: @accent; border-radius: 2px; }
+QSlider::handle:horizontal {
+    width: 14px; height: 14px; margin: -5px 0; border-radius: 7px;
+    background: @accent; border: 1px solid @edge;
+}
+QSlider::handle:horizontal:hover { border-color: @focusEdge; }
+
+/* ------------------------------------------------------ docks & groups -- */
+/* 55  Dock titles are cards, not grey bars. */
 QDockWidget { color: @panelText; }
 QDockWidget::title {
     background-color: @glassHeader; color: @panelText;
     border-bottom: 1px solid @edge; padding: 6px 10px;
     border-top-left-radius: 8px; border-top-right-radius: 8px;
 }
+/* 56  Dock buttons stay subtle until hovered. */
+QDockWidget::close-button, QDockWidget::float-button {
+    background: transparent; border: none; padding: 1px;
+}
+QDockWidget::close-button:hover, QDockWidget::float-button:hover { background-color: @glassRow; }
+/* 57  Group titles are labels on the border, not headings above a box. */
 QGroupBox { border: 1px solid @edge; border-radius: 10px; margin-top: 14px; padding-top: 8px; }
-QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 5px; }
+QGroupBox::title {
+    subcontrol-origin: margin; left: 10px; padding: 0 5px; color: @panelText;
+}
 
+/* ---------------------------------------------------------- splitters -- */
+/* 58  Splitter handles glow on hover so they are easy to grab. */
 QSplitter::handle { background-color: @edge; }
 QSplitter::handle:horizontal { width: 1px; }
 QSplitter::handle:vertical { height: 1px; }
+QSplitter::handle:hover { background-color: @focusEdge; }
 
+/* --------------------------------------------------------- scrollbars -- */
+/* 59  Thin overlay scrollbars that do not steal width. */
 QScrollBar:vertical { background: transparent; width: 11px; margin: 2px; }
+/* 60  Rounded handles with a minimum grab size. */
 QScrollBar::handle:vertical { background: @scrollThumb; min-height: 26px; border-radius: 4px; }
+/* 61  Hover and drag are distinguishable. */
 QScrollBar::handle:vertical:hover { background: @focusEdge; }
+QScrollBar::handle:vertical:pressed { background: @accent; }
 QScrollBar:horizontal { background: transparent; height: 11px; margin: 2px; }
 QScrollBar::handle:horizontal { background: @scrollThumb; min-width: 26px; border-radius: 4px; }
 QScrollBar::handle:horizontal:hover { background: @focusEdge; }
+QScrollBar::handle:horizontal:pressed { background: @accent; }
+/* 62  No arrow buttons in either direction. */
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+/* 63  The corner where two scrollbars meet stays empty. */
+QAbstractScrollArea::corner { background: transparent; }
 
+/* ------------------------------------------------- status bar & progress -- */
+/* 64  Status bar keeps its own surface and text role. */
 QStatusBar#statusBar {
     background-color: @glassStatus; color: @statusBarText; border-top: 1px solid @edge;
 }
+/* 65  Status entries get consistent padding. */
 QStatusBar#statusBar QLabel { color: @statusBarText; padding: 0 6px; }
-QStatusBar::item { border: none; }
-
+/* 66  No raised item borders in the status bar. */
+QStatusBar#statusBar::item { border: none; }
+/* 67  Progress bars are slim rounded capsules. */
 QProgressBar {
     background-color: @glassInput; border: 1px solid @edge;
-    border-radius: 7px; text-align: center;
+    border-radius: 7px; text-align: center; min-height: 14px;
 }
-QProgressBar::chunk { background-color: @accent; border-radius: 6px; }
-QDialog { background-color: @window; }
-QDialogButtonBox QPushButton { min-width: 80px; }
-QListWidget#commandList { background-color: @glassBase; border: 1px solid @edge; border-radius: 8px; }
-QLabel#sectionLabel { color: @panelText; font-weight: 600; }
-QLabel#hintLabel { color: @panelText; }
-QLabel#hintLabel:disabled { color: @gutter; }
+/* 68  The chunk carries a subtle accent gradient. */
+QProgressBar::chunk {
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                      stop:0 @accent, stop:1 @focusEdge);
+    border-radius: 6px;
+}
 
-/* Design-system components: inspector, badges, replace bar. */
+/* ------------------------------------------------------------ dialogs -- */
+/* 69  Dialogs use the window surface, not the panel wash. */
+QDialog { background-color: @window; }
+/* 70  Dialog buttons have a consistent minimum width. */
+QDialogButtonBox QPushButton { min-width: 80px; }
+QDialogButtonBox { background: transparent; }
+/* 71  The command palette list is a card. */
+QListWidget#commandList { background-color: @glassBase; border: 1px solid @edge; border-radius: 8px; }
+QListWidget#commandList::item { padding: 6px 8px; border-radius: 5px; }
+/* 72  Section labels are quiet, semibold captions. */
+QLabel#sectionLabel { color: @panelText; font-weight: 600; }
+/* 73  Hints keep the panel text colour and wrap. */
+QLabel#hintLabel { color: @panelText; }
+/* 74  Disabled hints recede without disappearing. */
+QLabel#hintLabel:disabled { color: @gutter; }
+/* 75  Empty states are typographic: a title, then a muted explanation. */
+QLabel#emptyStateTitle { color: @windowText; font-size: 15px; font-weight: 600; }
+
+/* --------------------------------------------- design-system components -- */
 QFrame#byteInspector {
     background-color: @glassPanel; border: 1px solid @edge; border-radius: 10px;
 }
@@ -197,20 +355,12 @@ QToolButton#editToggle:hover { border-color: @focusEdge; background-color: @glas
 QLabel#signatureBadge {
     color: @accent; border: 1px solid @edge; border-radius: 7px; padding: 1px 7px;
 }
-QWidget#replaceBar {
-    background-color: @glassPanel; border-top: 1px solid @edge;
-}
-QWidget#hexInfoStrip {
-    background-color: @glassHeader; border-top: 1px solid @edge;
-}
+QWidget#replaceBar { background-color: @glassPanel; border-top: 1px solid @edge; }
+QWidget#hexInfoStrip { background-color: @glassHeader; border-top: 1px solid @edge; }
 QLabel#hexInfoLabel { color: @panelText; }
 QLabel#hexInfoSeparator { color: @gutter; }
-QListWidget#settingsCategories {
-    background-color: transparent; border: none; padding: 4px;
-}
-QListWidget#settingsCategories::item {
-    padding: 8px 10px; border-radius: 7px; margin: 1px 0;
-}
+QListWidget#settingsCategories { background-color: transparent; border: none; padding: 4px; }
+QListWidget#settingsCategories::item { padding: 8px 10px; border-radius: 7px; margin: 1px 0; }
 QListWidget#settingsCategories::item:selected {
     background-color: @accentWash; color: @highlightedText;
     border-left: 2px solid @accent;
@@ -219,21 +369,13 @@ QFrame#settingsInfoCard {
     background-color: @glassPanel; border: 1px solid @edge; border-radius: 9px;
 }
 QWidget#settingsPage QWidget { background: transparent; }
-QWidget#devflowHeader {
-    background-color: @glassHeader; border-bottom: 1px solid @edge;
-}
-QLabel#devflowTitle {
-    color: @accent; font-weight: 700; letter-spacing: 1.6px;
-}
-QLabel#devflowStat {
-    color: @accent; font-size: 18px; font-weight: 700;
-}
-QListWidget#devflowList {
-    background-color: @glassBase; border: 1px solid @edge; border-radius: 8px;
-}
-QListWidget#devflowActivity {
-    background-color: transparent; border: none;
-}
+
+/* ------------------------------------------------------------- DevFlow -- */
+QWidget#devflowHeader { background-color: @glassHeader; border-bottom: 1px solid @edge; }
+QLabel#devflowTitle { color: @accent; font-weight: 700; letter-spacing: 1.6px; }
+QLabel#devflowStat { color: @accent; font-size: 18px; font-weight: 700; }
+QListWidget#devflowList { background-color: @glassBase; border: 1px solid @edge; border-radius: 8px; }
+QListWidget#devflowActivity { background-color: transparent; border: none; }
 QKeySequenceEdit { padding: 1px 3px; }
 )");
 }
