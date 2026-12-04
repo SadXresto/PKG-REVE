@@ -322,6 +322,26 @@ TEST(ThemeTest, JsonRoundTripAndValidation)
     EXPECT_FALSE(Theme::fromJson(invalidColor));
 }
 
+TEST(ThemeTest, IdCannotEscapeTheUserThemeDirectory)
+{
+    // The id is used as a file name, so a traversal id would let an imported
+    // theme write outside the theme folder.
+    Theme dark = Theme::builtins().first();
+    for (const QString& id : {QStringLiteral("../escape"),
+                              QStringLiteral(".."),
+                              QStringLiteral("a/b"),
+                              QStringLiteral(".hidden"),
+                              QStringLiteral("with space")}) {
+        QJsonObject object = dark.toJson();
+        object.insert(QStringLiteral("id"), id);
+        EXPECT_FALSE(Theme::fromJson(object)) << id.toStdString();
+    }
+
+    QJsonObject valid = dark.toJson();
+    valid.insert(QStringLiteral("id"), QStringLiteral("user.night-2"));
+    EXPECT_TRUE(Theme::fromJson(valid));
+}
+
 TEST(ThemeTest, StyleSheetSubstitutionIsComplete)
 {
     const Theme dark = Theme::builtins().first();

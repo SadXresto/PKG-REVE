@@ -1,6 +1,7 @@
 #include "data/Theme.h"
 
 #include <QJsonValue>
+#include <QRegularExpression>
 
 #include <algorithm>
 #include <cmath>
@@ -65,9 +66,17 @@ QStringList Theme::editableRoles()
 
 bool Theme::isValid(QString* reason) const
 {
-    if (id.trimmed().isEmpty()) {
-        if (reason != nullptr)
-            *reason = QStringLiteral("Theme id is empty");
+    // The id becomes a file name (<id>.json, <id>-image.png), so anything that
+    // could address a path outside the user theme directory is rejected here
+    // rather than at each write site.
+    static const QRegularExpression idPattern(
+        QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"));
+    if (id.isEmpty() || !idPattern.match(id).hasMatch() || id.contains(QStringLiteral(".."))) {
+        if (reason != nullptr) {
+            *reason = QStringLiteral(
+                "Theme id must be 1-64 letters, digits, dots, dashes or underscores and "
+                "must not contain '..'");
+        }
         return false;
     }
     if (name.trimmed().isEmpty()) {
