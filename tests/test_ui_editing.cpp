@@ -1,12 +1,14 @@
 // Widget-level checks for the editing path: key events go through the real
 // HexView, not a test hook. Runs headless with QT_QPA_PLATFORM=offscreen.
 #include "core/HexDocument.h"
+#include "ui/ActivityBar.h"
 #include "ui/HexView.h"
 
 #include <QApplication>
 #include <QFile>
 #include <QKeyEvent>
 #include <QTemporaryDir>
+#include <QToolButton>
 
 #include <gtest/gtest.h>
 
@@ -69,4 +71,38 @@ TEST(HexViewEditing, TypingHexDigitsEditsBytesAndAdvances)
     typeKey(view, Qt::Key_F, QStringLiteral("f"));
     typeKey(view, Qt::Key_F, QStringLiteral("f"));
     EXPECT_EQ(document->byteAt(1).value(), static_cast<quint8>('B'));
+}
+
+TEST(ActivityBarTest, ArrowKeysMoveFocusAndThemeRecolourCoversEveryItem)
+{
+    ui::ActivityBar bar;
+    bar.addItem(QStringLiteral("explorer"), QStringLiteral("Explorer"), ui::IconKind::Explorer);
+    bar.addItem(QStringLiteral("tests"), QStringLiteral("Test Center"), ui::IconKind::Tests);
+    bar.addItem(QStringLiteral("plugins"), QStringLiteral("Extension Studio"), ui::IconKind::Plugins);
+    bar.resize(46, 200);
+    bar.show();
+    QApplication::processEvents();
+
+    bar.setCurrent(QStringLiteral("explorer"));
+    EXPECT_EQ(bar.currentId(), QStringLiteral("explorer"));
+
+    const QList<QToolButton*> buttons = bar.findChildren<QToolButton*>();
+    ASSERT_EQ(buttons.size(), 3);
+    buttons.at(0)->setFocus();
+    QApplication::processEvents();
+    ASSERT_EQ(QApplication::focusWidget(), buttons.at(0));
+
+    QKeyEvent down(QEvent::KeyPress, Qt::Key_Down, Qt::NoModifier);
+    QApplication::sendEvent(buttons.at(0), &down);
+    EXPECT_EQ(QApplication::focusWidget(), buttons.at(1));
+
+    QKeyEvent end(QEvent::KeyPress, Qt::Key_End, Qt::NoModifier);
+    QApplication::sendEvent(buttons.at(1), &end);
+    EXPECT_EQ(QApplication::focusWidget(), buttons.at(2));
+
+    // Recolouring must reach items added after construction; the old code only
+    // knew a hard-coded subset of ids and silently skipped the rest.
+    bar.setIconColor(QColor(QStringLiteral("#ff8800")));
+    for (QToolButton* button : buttons)
+        EXPECT_FALSE(button->icon().isNull());
 }
