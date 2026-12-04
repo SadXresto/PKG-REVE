@@ -48,6 +48,10 @@ PACKAGES=(
     libfontconfig1 libfreetype6 libxkbcommon0 libegl1 libglvnd0 libglx0
     libexpat1 libbz2-1.0 libpng16-16 libbrotli1 fonts-dejavu-core
     libopengl0 libgl-dev libglx-dev
+    libglib2.0-0 libgthread-2.0-0 libpcre3 libpcre2-8-0 libmount1 libselinux1
+    libffi8 zlib1g libblkid1 libuuid1 libcap2
+    libdbus-1-3 libx11-6 libxcb1 libxau6 libxdmcp6 libbsd0 libmd0 libgl1
+    libsystemd0 liblz4-1 libgcrypt20 libgpg-error0 libzstd1 liblzma5
 )
 
 for name in "${PACKAGES[@]}"; do

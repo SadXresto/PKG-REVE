@@ -17,7 +17,7 @@ export SYSROOT="$PKGSTUDIO_ROOT/.tooling/sysroot"
 export LINKLIB="$PKGSTUDIO_ROOT/.tooling/linklib"
 
 # Qt runtime
-export LD_LIBRARY_PATH="$QT_ROOT/lib:$SYSROOT/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="$QT_ROOT/lib:$SYSROOT/usr/lib/x86_64-linux-gnu:$SYSROOT/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export QT_PLUGIN_PATH="$QT_ROOT/plugins"
 export QT_QPA_PLATFORM_PLUGIN_PATH="$QT_ROOT/plugins/platforms"
 
