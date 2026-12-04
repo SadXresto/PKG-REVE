@@ -162,6 +162,21 @@ Three UI behaviours changed in code:
   were known and the rest kept a stale colour.
 - Tooltips on the rail state what each activity opens.
 
+## Interaction states
+
+Hover, keyboard focus and press were captured from the running application with
+the second rail item (Navigator) in each state, so entries 15, 17 and 18 are
+documented rather than only described.
+
+| Hover (15) | Focus (17) | Pressed (18) |
+|---|---|---|
+| ![Soft hover wash on the Navigator activity](screenshots/ui-0.12-rail-hover-zoom.png) | ![Accent focus ring on the Navigator activity](screenshots/ui-0.12-rail-focus-zoom.png) | ![Denser accent wash while pressed](screenshots/ui-0.12-rail-pressed-zoom.png) |
+
+Each capture is the left 300x232 px of a 1280x720 window, cropped to the rail
+and the explorer header and scaled 3x with nearest-neighbour so the 1 px focus
+edge stays legible. The uncropped frames are
+`screenshots/ui-0.12-rail-{hover,focus,pressed}.png`.
+
 ## Verification
 
 - `scripts/build.sh` builds cleanly with the project warning set.
@@ -175,8 +190,13 @@ Three UI behaviours changed in code:
   render with the new rules.
 - The navigator capture also shows the Welcome page at 0.12.0, which confirms the
   version bump reached the running binary.
+- Hover, focus and pressed were captured with
+  `--screenshot-state hover|focus|pressed`, which puts the second activity-rail
+  item into that state before `grab()`. The offscreen platform delivers no
+  pointer or keyboard input, so the state is synthesised explicitly instead of
+  relying on a delay; the three frames differ exactly where the sheet says they
+  should (hover wash, 1 px focus edge, accent wash while pressed).
 
-Not verified here: a Windows build of this update, and interaction states that a
-static screenshot cannot show (hover, focus rings, slider drag). The stylesheet
-is shared, so those states are covered by the same rules, but they were not
-photographed.
+Not verified here: a Windows build of this update, and states that need a live
+pointer path beyond the rail (dragging a slider, scrollbar hover, dragging a
+splitter). Those use the same shared rules, but they were not photographed.

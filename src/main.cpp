@@ -139,6 +139,11 @@ int main(int argc, char* argv[])
         QStringLiteral("Capture a dialog instead of the main window: about, "
                        "feature-status or ai. Requires --screenshot."),
         QStringLiteral("id"));
+    const QCommandLineOption screenshotStateOption(
+        QStringLiteral("screenshot-state"),
+        QStringLiteral("Interaction state to show in a diagnostic screenshot: hover, "
+                       "focus or pressed. Applied to the activity rail."),
+        QStringLiteral("state"));
     const QCommandLineOption selfTestOption(
         QStringLiteral("selftest"),
         QStringLiteral("Start, open --file inputs, verify analysis and exit."));
@@ -152,6 +157,7 @@ int main(int argc, char* argv[])
     parser.addOption(screenshotDevFlowOption);
     parser.addOption(screenshotSizeOption);
     parser.addOption(screenshotDialogOption);
+    parser.addOption(screenshotStateOption);
     parser.addOption(selfTestOption);
     parser.process(app);
 
@@ -180,6 +186,7 @@ int main(int argc, char* argv[])
         return 2;
     }
     options.screenshotDialog = parser.value(screenshotDialogOption);
+    options.screenshotState = parser.value(screenshotStateOption);
     options.selfTest = parser.isSet(selfTestOption);
 
     pkg::Application application(app);

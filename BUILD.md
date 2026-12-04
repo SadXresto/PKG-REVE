@@ -134,6 +134,9 @@ See [TESTING.md](TESTING.md) for coverage and measured results.
 # capture the About or Feature status dialog instead of the main window
 ./build/src/PKGStudio --screenshot about.png --screenshot-dialog about
 ./build/src/PKGStudio --screenshot status.png --screenshot-dialog feature-status
+
+# show a pointer or keyboard state on the activity rail (hover, focus, pressed)
+./build/src/PKGStudio --screenshot rail.png --screenshot-state focus
 ```
 
 Both modes run the real startup path (database, settings, parsers, theme, widgets). On a

@@ -33,6 +33,9 @@ struct StartupOptions {
     /// With --screenshot: capture a dialog instead of the main window
     /// ("about" or "feature-status").
     QString screenshotDialog;
+    /// With --screenshot: put the activity rail into this state before the
+    /// capture ("hover", "focus" or "pressed").
+    QString screenshotState;
     bool selfTest = false;
 };
 

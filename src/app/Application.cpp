@@ -16,9 +16,12 @@
 #include <QApplication>
 #include <QDialog>
 #include <QDir>
+#include <QEvent>
 #include <QFileInfo>
 #include <QFontDatabase>
+#include <QHoverEvent>
 #include <QMessageBox>
+#include <QMouseEvent>
 #include <QPixmap>
 #include <QStyle>
 #include <QStyleFactory>
@@ -26,6 +29,7 @@
 #include <QTextStream>
 #include <QThreadPool>
 #include <QTimer>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -44,6 +48,68 @@ int effectiveWorkerCount(int configured)
     // Low-end machines often report 2-4 threads; never exceed 4 by default so
     // that the UI thread keeps its share of the CPU.
     return std::clamp(cores, 1, 4);
+}
+
+/// A screenshot run under the offscreen platform never receives a real pointer
+/// or keyboard, so nothing would ever be hovered or focused on its own. The
+/// activity rail is the visible control that styles all three states, so the
+/// capture drives it explicitly instead of guessing at delays.
+bool applyScreenshotState(QWidget* window, const QString& state, QString* error)
+{
+    if (state.isEmpty())
+        return true;
+
+    auto* rail = window->findChild<QWidget*>(QStringLiteral("activityBar"));
+    QToolButton* target = nullptr;
+    if (rail != nullptr) {
+        const QList<QToolButton*> buttons = rail->findChildren<QToolButton*>(
+            QStringLiteral("activityButton"), Qt::FindDirectChildrenOnly);
+        for (QToolButton* button : buttons) {
+            // The checked item already carries its own accent rail; an unchecked
+            // one shows the state under test without mixing the two.
+            if (!button->isChecked()) {
+                target = button;
+                break;
+            }
+        }
+        if (target == nullptr && !buttons.isEmpty())
+            target = buttons.first();
+    }
+    if (target == nullptr) {
+        *error = QStringLiteral("the activity rail has no button to put into the %1 state")
+                     .arg(state);
+        return false;
+    }
+
+    window->activateWindow();
+
+    if (state == QLatin1String("hover") || state == QLatin1String("pressed")) {
+        target->setAttribute(Qt::WA_UnderMouse, true);
+        QEvent enter(QEvent::Enter);
+        QApplication::sendEvent(target, &enter);
+        const QPointF centre(target->width() / 2.0, target->height() / 2.0);
+        QHoverEvent hover(QEvent::HoverEnter, centre, centre, centre);
+        QApplication::sendEvent(target, &hover);
+    }
+
+    if (state == QLatin1String("pressed")) {
+        const QPointF centre(target->width() / 2.0, target->height() / 2.0);
+        QMouseEvent press(QEvent::MouseButtonPress, centre,
+                          target->mapToGlobal(centre.toPoint()), Qt::LeftButton,
+                          Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(target, &press);
+    } else if (state == QLatin1String("focus")) {
+        target->setFocus(Qt::TabFocusReason);
+    } else if (state != QLatin1String("hover")) {
+        *error = QStringLiteral("unknown screenshot state '%1' (expected hover, focus or "
+                                "pressed)")
+                     .arg(state);
+        return false;
+    }
+
+    target->update();
+    QApplication::processEvents();
+    return true;
 }
 
 }  // namespace
@@ -232,6 +298,14 @@ int Application::run(const StartupOptions& options)
     }
 
     if (!options.screenshotPath.isEmpty()) {
+        if (!options.screenshotState.isEmpty() && options.screenshotState != QLatin1String("hover")
+            && options.screenshotState != QLatin1String("focus")
+            && options.screenshotState != QLatin1String("pressed")) {
+            QTextStream(stderr) << QStringLiteral("Unknown --screenshot-state '%1' (expected "
+                                                  "hover, focus or pressed)\n")
+                                       .arg(options.screenshotState);
+            return 2;
+        }
         if (options.screenshotTab == QLatin1String("analysis"))
             m_window->showAnalysisTabForCurrentEditor();
         else if (options.screenshotTab == QLatin1String("inspector"))
@@ -273,6 +347,12 @@ int Application::run(const StartupOptions& options)
                            .arg(options.screenshotTab));
         if (options.screenshotWidth > 0 && options.screenshotHeight > 0)
             m_window->resize(options.screenshotWidth, options.screenshotHeight);
+        QString stateError;
+        if (!applyScreenshotState(m_window, options.screenshotState, &stateError)) {
+            QTextStream(stderr) << QStringLiteral("screenshot failed: %1\n").arg(stateError);
+            logError(QString::fromLatin1(kLogCategory), stateError);
+            return 2;
+        }
         const QString path = options.screenshotPath;
 
         // The GameForge workspace scans and analyzes on worker threads, so the
