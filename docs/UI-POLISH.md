@@ -173,8 +173,8 @@ Three UI behaviours changed in code:
   `docs/screenshots/ui-0.12-navigator.png`. They were inspected for layout,
   contrast and clipping; the Welcome page, editor, output panel and Navigator
   render with the new rules.
-- The Welcome page screenshot still shows the onboarding dialog version string
-  updated to 0.12.0.
+- The navigator capture also shows the Welcome page at 0.12.0, which confirms the
+  version bump reached the running binary.
 
 Not verified here: a Windows build of this update, and interaction states that a
 static screenshot cannot show (hover, focus rings, slider drag). The stylesheet
