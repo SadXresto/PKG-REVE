@@ -138,8 +138,11 @@ $DeployArgs = @(
 & $WindeployQt @DeployArgs
 if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }
 
-# Confirm the runtime is really next to the executable before packaging.
-foreach ($required in @("Qt6Core.dll", "Qt6Gui.dll", "Qt6Widgets.dll", "Qt6Concurrent.dll",
+# Confirm the runtime is really next to the executable before packaging. The
+# executable imports Core, Gui, Widgets, Sql and Network; Qt6Concurrent is not
+# in that list because Qt 6 implements QtConcurrent::run on QThreadPool, so it
+# must not be required here.
+foreach ($required in @("Qt6Core.dll", "Qt6Gui.dll", "Qt6Widgets.dll",
         "Qt6Sql.dll", "Qt6Network.dll")) {
     if (-not (Test-Path (Join-Path $Stage $required))) {
         throw "Missing $required after windeployqt; the installer would not be standalone."
