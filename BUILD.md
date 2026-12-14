@@ -109,7 +109,10 @@ treat the Windows build as untested until CI covers it.
 ## macOS (CI build)
 
 `.github/workflows/macos.yml` builds and tests on `macos-14` (Apple silicon), with Qt
-`6.8.3 clang_64` from `install-qt-action`. It runs on every push, pull request and by hand:
+`6.8.3 clang_64` from `install-qt-action`. It is started by hand from the Actions tab because
+this account cannot start macOS runners yet: a push-triggered run stops after two seconds with
+`The configuration 'macos-14-arm64-us-default' is not supported`. Enable macOS minutes on the
+account, or set `runs-on` to a self-hosted Mac label, then run the workflow. The steps are:
 
 ```bash
 python3 tools/make_test_packages.py samples

@@ -12,11 +12,12 @@ name: macOS
 # Tests run on the offscreen Qt platform, like the Linux job, so no window
 # server is needed.
 
+# Manual only: this account cannot start macOS runners (the job reports
+# "The configuration 'macos-14-arm64-us-default' is not supported"), so a push
+# trigger would only paint every commit red. Run it by hand once the account
+# has macOS minutes, or change runs-on to a self-hosted Mac label.
 on:
   workflow_dispatch:
-  push:
-    branches: [main, master]
-  pull_request:
 
 permissions:
   contents: read

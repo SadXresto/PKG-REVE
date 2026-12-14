@@ -129,7 +129,7 @@ only work claimed as done is the work that is in this repository today.
 | --- | --- | --- |
 | 14 | Sandboxed plugin runtime | Plugin code is never executed now, only declarative JSON templates. Useful, but it needs a process boundary, a manifest and a permission model first. |
 | 15 | Qt translations for the UI | Wide reach, low risk, but no user has asked and the strings keep changing. |
-| 16 | macOS packaging | Build and tests now run on `macos-14` (`.github/workflows/macos.yml`). A `.app` bundle and code signing still have no host here to verify anything, so the result would be an untested claim. |
+| 16 | macOS packaging | `.github/workflows/macos.yml` can build and test on `macos-14`, but the account cannot start macOS runners, so it is manual and has never run. A `.app` bundle and code signing still have no host here to verify anything, so the result would be an untested claim. |
 | 17 | Dockable panels and saved workspace layouts | Phase 2 leftovers. Valuable for power users, disruptive to the current layout code. |
 
 ### Deliberately not planned
