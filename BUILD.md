@@ -155,6 +155,11 @@ machine without a display, keep `QT_QPA_PLATFORM=offscreen` (set automatically b
 
 ## Packaging and installation
 
+Before you publish a tag, run `scripts/release.sh <tag>`. It reads the version from `CMakeLists.txt`,
+refuses to run unless that tag points at `HEAD`, then regenerates and verifies
+`releases/SHA256SUMS.txt`. It never commits, pushes or uploads. A line for an asset that is not
+stored in `releases/` (the CI-built Linux tarball, for example) stays as committed and is reported.
+
 Two demo packaging paths exist:
 
 - **Linux portable (verified in this environment).**
