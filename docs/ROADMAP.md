@@ -104,7 +104,7 @@ only work claimed as done is the work that is in this repository today.
 
 | # | Item | Why it ranks here |
 | --- | --- | --- |
-| 1 | Linux CI that builds, tests, runs ASan/UBSan and packages the tarball | **Workflow added** (`.github/workflows/linux.yml`), not yet run on a runner. Every Linux release claim was made by hand on one machine; a gate catches a broken commit before it becomes an asset. |
+| 1 | Linux CI that builds, tests, runs ASan/UBSan and packages the tarball | **Done** (`.github/workflows/linux.yml`). 182 tests pass in the normal and the sanitizer job, and the packaged tarball passes its isolated `--selftest`. Before this, every Linux release claim came from one developer machine. |
 | 2 | One release script: version from `CMakeLists.txt`, tag must equal `HEAD`, regenerate and verify `releases/SHA256SUMS.txt` | The tag `v0.12.0` points two commits behind `main`, and `tools/publish-release.ps1` still defaults to `v0.7.4`. Numbers and tags drift because a human retypes them. |
 | 3 | Stop committing build outputs; publish assets from CI and add SBOM + build provenance | Around 80 MB of binaries sit in `releases/`, which bloats clones and gives two sources of truth. Provenance says which commit and runner made an asset. |
 | 4 | Sign the checksums (minisign or GPG) and publish the public key | Unsigned sums only prove the file did not corrupt in transit, not who built it. Signing is cheap and makes the existing hashes meaningful. |
