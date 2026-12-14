@@ -12,7 +12,9 @@ export PKGSTUDIO_ROOT
 
 export PATH="$PKGSTUDIO_ROOT/.venv-tools/bin:$PATH"
 
-export QT_ROOT="$PKGSTUDIO_ROOT/.tooling/Qt/6.8.3/gcc_64"
+# Set PKGSTUDIO_QT_VERSION to build against another installed Qt.
+export PKGSTUDIO_QT_VERSION="${PKGSTUDIO_QT_VERSION:-6.8.3}"
+export QT_ROOT="$PKGSTUDIO_ROOT/.tooling/Qt/$PKGSTUDIO_QT_VERSION/gcc_64"
 export SYSROOT="$PKGSTUDIO_ROOT/.tooling/sysroot"
 export LINKLIB="$PKGSTUDIO_ROOT/.tooling/linklib"
 

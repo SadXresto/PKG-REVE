@@ -26,8 +26,11 @@ concurrency:
   group: linux-${{ github.ref }}
   cancel-in-progress: true
 
+# One name for the Qt version: install-qt-action reads it, and
+# toolchain-env.sh and scripts/ci-prepare-linux.sh read it from the
+# environment, so the layout, the build and the bundle cannot disagree.
 env:
-  QT_VERSION: "6.8.3"
+  PKGSTUDIO_QT_VERSION: "6.8.3"
 
 jobs:
   test:
@@ -47,10 +50,10 @@ jobs:
             libfontconfig1-dev libfreetype6-dev libx11-xcb-dev libdbus-1-dev \
             fonts-dejavu-core
 
-      - name: Install Qt ${{ env.QT_VERSION }}
+      - name: Install Qt ${{ env.PKGSTUDIO_QT_VERSION }}
         uses: jurplel/install-qt-action@v4
         with:
-          version: ${{ env.QT_VERSION }}
+          version: ${{ env.PKGSTUDIO_QT_VERSION }}
           arch: linux_gcc_64
           dir: ${{ github.workspace }}/.tooling
           cache: true
@@ -103,10 +106,10 @@ jobs:
             libfontconfig1-dev libfreetype6-dev libx11-xcb-dev libdbus-1-dev \
             fonts-dejavu-core
 
-      - name: Install Qt ${{ env.QT_VERSION }}
+      - name: Install Qt ${{ env.PKGSTUDIO_QT_VERSION }}
         uses: jurplel/install-qt-action@v4
         with:
-          version: ${{ env.QT_VERSION }}
+          version: ${{ env.PKGSTUDIO_QT_VERSION }}
           arch: linux_gcc_64
           dir: ${{ github.workspace }}/.tooling
           cache: true
