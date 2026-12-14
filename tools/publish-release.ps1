@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
     Creates the PKG-REVE repository on GitHub, pushes main and publishes the
-    v0.7.4 release with the installer and portable build from .\releases.
+    release for the version in CMakeLists.txt with the installer and portable
+    build from .\releases.
 
 .DESCRIPTION
     Run once from the repository root on Windows:
@@ -9,10 +10,16 @@
         powershell -ExecutionPolicy Bypass -File .\tools\publish-release.ps1
 
     Needs Git for Windows and the GitHub CLI (`winget install --id GitHub.cli`).
-    The script signs in with `gh auth login` when needed, verifies every file in
-    releases\SHA256SUMS.txt, creates the repository if it does not exist, pushes
-    main with its full history, then creates the release and uploads the files
-    (re-running it refreshes the assets instead of failing).
+    The version is read from CMakeLists.txt, so the tag and the notes cannot
+    name a version the source does not have. The tag must exist and point at
+    HEAD, the same rule as scripts/release.sh, and it is pushed with main. A
+    line in SHA256SUMS.txt whose file is not in releases\ is skipped with a
+    warning, because some assets are built and uploaded by CI. The script then
+    signs in with
+    `gh auth login` when needed, verifies every file in releases\SHA256SUMS.txt,
+    creates the repository if it does not exist, pushes main with its full
+    history, then creates the release and uploads the files (re-running it
+    refreshes the assets instead of failing).
 
 .PARAMETER RepoName
     Repository name to create or reuse. Default: PKG-REVE.
@@ -25,7 +32,10 @@
     private (default) or public.
 
 .PARAMETER Tag
-    Release tag to publish. Default: v0.7.4.
+    Release tag to publish. Default: v<version from CMakeLists.txt>.
+
+.PARAMETER Notes
+    Release notes. Default: a one-line summary that names the version.
 
 .PARAMETER ReleaseDir
     Folder holding the assets and SHA256SUMS.txt. Default: releases.
@@ -42,9 +52,9 @@ param(
     [string]$Owner = '',
     [ValidateSet('private', 'public')]
     [string]$Visibility = 'private',
-    [string]$Tag = 'v0.7.4',
+    [string]$Tag = '',
     [string]$ReleaseDir = 'releases',
-    [string]$Notes = 'PKG Studio 0.7.4 - glass UI, faster local model scan. Windows installer and portable build.'
+    [string]$Notes = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -84,6 +94,24 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
     throw 'GitHub CLI is not installed. Install it with: winget install --id GitHub.cli'
 }
 
+# The version comes from the source, never from a default in this script.
+$cmakePath = Join-Path $repoRoot 'CMakeLists.txt'
+$versionLine = Select-String -Path $cmakePath -Pattern '^\s*VERSION ([0-9]+\.[0-9]+\.[0-9]+)' |
+    Select-Object -First 1
+if (-not $versionLine) {
+    throw "Could not read the project version from $cmakePath."
+}
+$Version = $versionLine.Matches[0].Groups[1].Value
+if (-not $Tag) {
+    $Tag = "v$Version"
+}
+if (-not $Notes) {
+    $Notes = "PKG Studio $Version - Windows installer and portable build."
+}
+if ($Tag -ne "v$Version") {
+    Write-Warning "Tag $Tag does not match the project version $Version."
+}
+
 Write-Host 'Verifying the release assets...'
 $sumPath = Join-Path (Join-Path $repoRoot $ReleaseDir) 'SHA256SUMS.txt'
 if (-not (Test-Path -LiteralPath $sumPath)) {
@@ -99,7 +127,11 @@ foreach ($line in Get-Content -LiteralPath $sumPath) {
     $name = $Matches[2]
     $path = Join-Path (Join-Path $repoRoot $ReleaseDir) $name
     if (-not (Test-Path -LiteralPath $path)) {
-        throw "Missing release asset: $name"
+        # Assets built and uploaded by CI (the Linux tarball) are not stored
+        # here; scripts/release.sh keeps their committed line for the same
+        # reason, so do not fail on them.
+        Write-Warning "Not in $ReleaseDir, so not uploaded: $name"
+        continue
     }
     $actual = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($actual -ne $expected) {
@@ -109,7 +141,7 @@ foreach ($line in Get-Content -LiteralPath $sumPath) {
     $assets.Add($path)
 }
 if ($assets.Count -eq 0) {
-    throw "No release assets are listed in $sumPath."
+    throw "None of the assets in $sumPath are in $ReleaseDir."
 }
 
 if ((Test-CommandQuiet { gh auth status }) -ne 0) {
@@ -134,6 +166,22 @@ if ($branch -ne 'main') {
 $changes = & git status --porcelain
 if ($changes) {
     Write-Warning 'Uncommitted changes stay behind: only committed work is pushed.'
+}
+
+# A release must name the commit that is pushed, not an older one, as in
+# scripts/release.sh.
+$headCommit = (& git rev-parse HEAD).Trim()
+Assert-ExitCode 'git rev-parse HEAD'
+if ((Test-CommandQuiet { git rev-parse --verify --quiet "refs/tags/$Tag^{commit}" }) -ne 0) {
+    throw "Tag $Tag does not exist. Create it first: git tag -a $Tag -m `"PKG Studio $Version`""
+}
+$tagCommit = (& git rev-parse "refs/tags/$Tag^{commit}").Trim()
+Assert-ExitCode 'git rev-parse'
+if ($tagCommit -ne $headCommit) {
+    $shortTag = $tagCommit.Substring(0, 7)
+    $shortHead = $headCommit.Substring(0, 7)
+    throw ("Tag {0} points at {1}, not at HEAD {2}. Check out the tagged commit, or move the tag." -f
+           $Tag, $shortTag, $shortHead)
 }
 
 $slug = $RepoName
@@ -166,6 +214,14 @@ Write-Host 'Pushing main ...'
 if ($LASTEXITCODE -ne 0) {
     throw ('git push failed. If the repository was created with a README or licence, run ' +
            '"git pull --rebase origin main" and start the script again.')
+}
+
+# Push the tag too, so the release cannot attach to an older remote tag.
+Write-Host "Pushing tag $Tag ..."
+& git push origin $Tag
+if ($LASTEXITCODE -ne 0) {
+    throw ("git push origin $Tag failed. If the remote tag points at another commit, " +
+           'delete it or release from that commit.')
 }
 
 if ((Test-CommandQuiet { gh release view $Tag }) -eq 0) {
