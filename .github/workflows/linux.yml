@@ -58,6 +58,11 @@ jobs:
       - name: Prepare the workspace toolchain layout
         run: scripts/ci-prepare-linux.sh
 
+      # The sample binaries are generated, not committed. Some tests and the
+      # portable bundle read them from samples/.
+      - name: Generate the synthetic demo samples
+        run: python3 tools/make_test_packages.py samples
+
       - name: Build
         run: source scripts/toolchain-env.sh && scripts/build.sh
 
@@ -108,6 +113,11 @@ jobs:
 
       - name: Prepare the workspace toolchain layout
         run: scripts/ci-prepare-linux.sh
+
+      # The sample binaries are generated, not committed. Some tests and the
+      # portable bundle read them from samples/.
+      - name: Generate the synthetic demo samples
+        run: python3 tools/make_test_packages.py samples
 
       - name: Build with sanitizers
         run: source scripts/toolchain-env.sh && scripts/build.sh Debug
