@@ -209,7 +209,7 @@ QComboBox:focus, QSpinBox:focus, QKeySequenceEdit:focus {
 /* 43  Disabled inputs keep their shape at lower contrast. */
 QLineEdit:disabled, QPlainTextEdit:disabled, QTextEdit:disabled, QComboBox:disabled,
 QSpinBox:disabled { color: @gutter; background-color: @glassPanel; }
-/* 44  Read-only fields are visibly not editable. */
+)" R"(/* 44  Read-only fields are visibly not editable. */
 QLineEdit[readOnly="true"] { background-color: @glassPanel; color: @panelText; }
 /* 45  The combo popup matches menus. */
 QComboBox::drop-down { border: none; width: 18px; }
