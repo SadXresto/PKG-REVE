@@ -1,0 +1,123 @@
+name: Linux
+
+# Builds and tests PKG Studio on a Linux runner, then packages the portable
+# tarball with scripts/package-portable.sh. Three things run here that this
+# repository could not check before:
+#
+#   test        RelWithDebInfo build + the full GoogleTest suite (ctest)
+#   sanitizers  Debug build with AddressSanitizer + UBSan + the same suite
+#   package     the portable .tar.gz, built only after the tests pass
+#
+# The install and layout steps exist because scripts/toolchain-env.sh expects
+# Qt at .tooling/Qt/<version>/gcc_64 and the extracted-library directory at
+# .tooling/sysroot. On a normal Linux host the distribution Qt is enough; see
+# BUILD.md. Nothing is code-signed or published from this workflow.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: "6.8.3"
+
+jobs:
+  test:
+    name: Build, test and package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev \
+            libfontconfig1-dev libfreetype6-dev libx11-xcb-dev libdbus-1-dev \
+            fonts-dejavu-core
+
+      - name: Install Qt ${{ env.QT_VERSION }}
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: linux_gcc_64
+          dir: ${{ github.workspace }}/.tooling
+          cache: true
+
+      - name: Prepare the workspace toolchain layout
+        run: scripts/ci-prepare-linux.sh
+
+      - name: Build
+        run: source scripts/toolchain-env.sh && scripts/build.sh
+
+      - name: Run the automated tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package the portable Linux tarball
+        run: source scripts/toolchain-env.sh && scripts/package-portable.sh
+
+      - name: Upload the tarball and its checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: PKGStudio-linux-x86_64
+          path: |
+            dist/PKGStudio-*-linux-x86_64.tar.gz
+            dist/PKGStudio-*-linux-x86_64.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+  sanitizers:
+    name: AddressSanitizer and UBSan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    env:
+      PKGSTUDIO_BUILD_DIR: build-asan
+      PKGSTUDIO_ENABLE_SANITIZERS: "ON"
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev \
+            libfontconfig1-dev libfreetype6-dev libx11-xcb-dev libdbus-1-dev \
+            fonts-dejavu-core
+
+      - name: Install Qt ${{ env.QT_VERSION }}
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: linux_gcc_64
+          dir: ${{ github.workspace }}/.tooling
+          cache: true
+
+      - name: Prepare the workspace toolchain layout
+        run: scripts/ci-prepare-linux.sh
+
+      - name: Build with sanitizers
+        run: source scripts/toolchain-env.sh && scripts/build.sh Debug
+
+      # Leak detection is off because the Qt platform and SQLite plugins keep
+      # process-lifetime allocations; BUILD.md uses the same options locally.
+      - name: Run the automated tests under the sanitizers
+        run: |
+          timeout 1800 env \
+            QT_QPA_PLATFORM=offscreen \
+            ASAN_OPTIONS=detect_leaks=0:abort_on_error=1 \
+            UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
+            ./build-asan/tests/pkgstudio_tests
