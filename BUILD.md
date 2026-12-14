@@ -106,6 +106,25 @@ The code uses POSIX APIs only in guarded blocks (`mmap`, `open`, signal handling
 `FileSource`/`Logging`), with Windows equivalents; this has not been compiled with MSVC yet, so
 treat the Windows build as untested until CI covers it.
 
+## macOS (CI build)
+
+`.github/workflows/macos.yml` builds and tests on `macos-14` (Apple silicon), with Qt
+`6.8.3 clang_64` from `install-qt-action`. It runs on every push, pull request and by hand:
+
+```bash
+python3 tools/make_test_packages.py samples
+cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+      -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" -DPKGSTUDIO_BUILD_TESTS=ON
+cmake --build build --parallel "$(sysctl -n hw.ncpu)"
+ctest --test-dir build --output-on-failure
+QT_QPA_PLATFORM=offscreen ./build/src/PKGStudio --selftest -f samples/sample.elf
+```
+
+`QT_ROOT_DIR` is set by `install-qt-action`; a local build uses the Qt kit you installed. Parts
+of the code that read `/proc` (`ProcessInfo`) report nothing on macOS, and the Linux-only
+signal and font setup is skipped. There is no `.app` bundle, no code signing and no macOS
+package; the job only proves that the sources compile and the tests pass on that platform.
+
 ## Tests and sanitizers
 
 ```bash
@@ -184,7 +203,8 @@ Two demo packaging paths exist:
   tested.
 
 No code signing, updater, macOS package or `cmake --install` target is provided. Development
-builds are intentionally unsigned; Windows SmartScreen warnings are expected.
+builds are intentionally unsigned; Windows SmartScreen warnings are expected. macOS is built and
+tested in CI only (see above); there is no macOS artifact to download.
 
 ## Troubleshooting
 

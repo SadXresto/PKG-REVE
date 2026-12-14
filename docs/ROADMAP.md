@@ -105,7 +105,7 @@ only work claimed as done is the work that is in this repository today.
 | # | Item | Why it ranks here |
 | --- | --- | --- |
 | 1 | Linux CI that builds, tests, runs ASan/UBSan and packages the tarball | **Done** (`.github/workflows/linux.yml`). 182 tests pass in the normal and the sanitizer job, and the packaged tarball passes its isolated `--selftest`. Before this, every Linux release claim came from one developer machine. |
-| 2 | One release script: version from `CMakeLists.txt`, tag must equal `HEAD`, regenerate and verify `releases/SHA256SUMS.txt` | **Done** (`scripts/release.sh`). The tag `v0.12.0` points two commits behind `main`, and `tools/publish-release.ps1` still defaults to `v0.7.4`. Numbers and tags drift because a human retypes them. |
+| 2 | One release script: version from `CMakeLists.txt`, tag must equal `HEAD`, regenerate and verify `releases/SHA256SUMS.txt` | **Done** for the checks: `scripts/release.sh` and `tools/publish-release.ps1` read the version, and both refuse a tag that is not `HEAD`. Still open: the tag `v0.12.0` points several commits behind `main`, and the scripts do not push or move tags themselves. Numbers and tags drift because a human retypes them. |
 | 3 | Stop committing build outputs; publish assets from CI and add SBOM + build provenance | Around 80 MB of binaries sit in `releases/`, which bloats clones and gives two sources of truth. Provenance says which commit and runner made an asset. |
 | 4 | Sign the checksums (minisign or GPG) and publish the public key | Unsigned sums only prove the file did not corrupt in transit, not who built it. Signing is cheap and makes the existing hashes meaningful. |
 | 5 | Commit the Windows release report as release evidence | Windows binaries are cross-built here and never run on Windows. The report already lists passed, failed and not tested; keeping it next to the tag keeps that honest. |
@@ -129,7 +129,7 @@ only work claimed as done is the work that is in this repository today.
 | --- | --- | --- |
 | 14 | Sandboxed plugin runtime | Plugin code is never executed now, only declarative JSON templates. Useful, but it needs a process boundary, a manifest and a permission model first. |
 | 15 | Qt translations for the UI | Wide reach, low risk, but no user has asked and the strings keep changing. |
-| 16 | macOS packaging | The code is portable, but there is no Mac host here to verify anything, so the result would be an untested claim. |
+| 16 | macOS packaging | Build and tests now run on `macos-14` (`.github/workflows/macos.yml`). A `.app` bundle and code signing still have no host here to verify anything, so the result would be an untested claim. |
 | 17 | Dockable panels and saved workspace layouts | Phase 2 leftovers. Valuable for power users, disruptive to the current layout code. |
 
 ### Deliberately not planned

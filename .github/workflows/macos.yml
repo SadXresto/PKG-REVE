@@ -1,0 +1,67 @@
+name: macOS
+
+# Builds PKG Studio on a macOS runner and runs the GoogleTest suite.
+#
+#   build-and-test  RelWithDebInfo build, ctest, then a headless self-test of
+#                   the real startup path (database, parsers, theme, widgets)
+#
+# Unlike Linux there is no packaging step: the repository has no macOS bundle
+# or code-signing path, so nothing here produces a distributable .app. The
+# binary is Apple silicon (macos-14 is arm64) and unsigned.
+#
+# Tests run on the offscreen Qt platform, like the Linux job, so no window
+# server is needed.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PKGSTUDIO_QT_VERSION: "6.8.3"
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: macos-14
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install Qt ${{ env.PKGSTUDIO_QT_VERSION }}
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.PKGSTUDIO_QT_VERSION }}
+          arch: clang_64
+          cache: true
+
+      # The sample binaries are generated, not committed. Several tests and
+      # the self-test read them from samples/.
+      - name: Generate the synthetic demo samples
+        run: python3 tools/make_test_packages.py samples
+
+      - name: Configure and build
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            -DPKGSTUDIO_BUILD_TESTS=ON
+          cmake --build build --parallel "$(sysctl -n hw.ncpu)"
+
+      - name: Run the automated tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Self-test the built application
+        run: |
+          QT_QPA_PLATFORM=offscreen ./build/src/PKGStudio --selftest \
+            -f samples/sample.elf -f samples/sample_ps4.pkg
