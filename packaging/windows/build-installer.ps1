@@ -126,18 +126,21 @@ Copy-Item $VcRedistPath (Join-Path $Stage "vc_redist.x64.exe")
 
 Write-Host "== deploying Qt runtime =="
 # --no-compiler-runtime keeps loose (non-redistributable) MSVC DLLs out of the
-# folder; the bundle ships Microsoft's redistributable instead.
+# folder; the bundle ships Microsoft's redistributable instead. No module flags:
+# those restrict deployment to the named modules, and the application also
+# imports Qt6Concurrent, Qt6Sql and Qt6Network, so windeployqt must follow the
+# executable's own imports.
 $DeployArgs = @(
     "--release", "--no-translations", "--no-system-d3d-compiler",
     "--no-opengl-sw", "--no-compiler-runtime",
-    "--widgets", "--gui", "--core",
     (Join-Path $Stage "PKGStudio.exe")
 )
 & $WindeployQt @DeployArgs
 if ($LASTEXITCODE -ne 0) { throw "windeployqt failed" }
 
 # Confirm the runtime is really next to the executable before packaging.
-foreach ($required in @("Qt6Core.dll", "Qt6Gui.dll", "Qt6Widgets.dll", "Qt6Concurrent.dll", "Qt6Sql.dll")) {
+foreach ($required in @("Qt6Core.dll", "Qt6Gui.dll", "Qt6Widgets.dll", "Qt6Concurrent.dll",
+        "Qt6Sql.dll", "Qt6Network.dll")) {
     if (-not (Test-Path (Join-Path $Stage $required))) {
         throw "Missing $required after windeployqt; the installer would not be standalone."
     }
